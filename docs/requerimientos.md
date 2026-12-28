@@ -16,15 +16,15 @@
 6. **RF-06: Representación de Estadísticas (Tarjetas KPI)**
    - El sistema debe mostrar Tarjetas de Métricas (KPI Cards) que indiquen la cantidad de elementos detectados para cada capa física del inventario GIS, ordenados de mayor a menor cantidad. El contenedor de estas tarjetas debe adaptarse de forma dinámica para prevenir roturas en el layout si existen muchas capas.
 7. **RF-07: Información del Proyecto**
-   - El visor de mapa debe mostrar en un panel lateral información clave del proyecto: Nombre, Modo, Etapa, Longitud y Mes de Avance.
+   - El visor de mapa debe mostrar en un panel lateral información clave del proyecto: Nombre, Modo, Etapa, Mes de Avance y las métricas dimensionales según el modo (`Longitud` en km para Carretero/Férreo; `Área Concesionada` y `Área Marítima` en hectáreas para Portuario).
 8. **RF-08: Modos de Visualización (Temas)**
    - El sistema debe incluir un selector para alternar la interfaz entre un tema visual Claro y un tema Oscuro, adaptando los colores de los paneles y los mapas por defecto (el sistema iniciará en Modo Oscuro).
 9. **RF-09: Búsqueda de Proyectos**
    - El sistema debe proveer una barra de búsqueda de texto libre que filtre reactivamente el listado de proyectos por su nombre.
 10. **RF-10: Internacionalización (i18n)**
     - El sistema debe estar preparado para soportar múltiples idiomas (al menos Español e Inglés), permitiendo al usuario cambiar el idioma de la interfaz dinámicamente.
-11. **RF-11: Múltiples Modos de Transporte (Carretero y Férreo)**
-    - El sistema debe categorizar dinámicamente los proyectos bajo diferentes modos de infraestructura (ej. "Carretero", "Férreo") en el menú de listado, y cargar las capas geográficas correspondientes a dicho modo en el visor (ej. capas convencionales para Carreteros, y capas Mf* para Férreos).
+11. **RF-11: Múltiples Modos de Transporte (Carretero, Férreo y Portuario)**
+    - El sistema debe categorizar dinámicamente los proyectos bajo diferentes modos de infraestructura (`Carretero`, `Férreo`, `Portuario`) en el menú de listado, y cargar las capas geográficas correspondientes a dicho modo en el visor (capas convencionales para Carreteros, capas `Mf*` para Férreos y capas `MP*` junto con `AreaConcesionada`/`AreaMaritima` para Portuarios).
 
 ## Requerimientos No Funcionales (RNF)
 

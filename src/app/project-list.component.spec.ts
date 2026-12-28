@@ -120,4 +120,25 @@ describe('ProjectListComponent', () => {
     expect(component.errorCarga()).toBe(true);
     expect(component.proyectosAgrupados().length).toBe(0);
   });
+
+  it('debe agrupar proyectos Portuarios y codificar correctamente el enlace del visor', () => {
+    const nombrePortuario = 'Sociedad Portuaria Regional de Santa Marta S.A. (006-1993)';
+    const mockData = [
+      { nombre: nombrePortuario, mes: 'Diciembre 2026', modo: 'Portuario' },
+      { nombre: 'CBB', mes: 'Agosto 2026', modo: 'Férreo' }
+    ];
+
+    const req = httpMock.expectOne('https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/proyectos.json');
+    req.flush(mockData);
+    fixture.detectChanges();
+
+    const agrupados = component.proyectosAgrupados();
+    const dic = agrupados.find((g: any) => g.mes === 'Diciembre 2026');
+    expect(dic).toBeTruthy();
+    expect(dic.modos[0].nombre).toBe('Portuario');
+    expect(dic.modos[0].proyectos[0].nombre).toBe(nombrePortuario);
+
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a');
+    expect(link?.getAttribute('href')).toBe(`visor?proyecto=${encodeURIComponent(nombrePortuario)}`);
+  });
 });

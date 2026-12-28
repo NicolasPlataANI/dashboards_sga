@@ -27,6 +27,10 @@ A continuación se listan las historias de usuario y tareas de mejora propuestas
   * **Descripción:** Hacer dinámica la carga de capas en `map-viewer.component.ts` dependiendo del `modo` del proyecto.
   * **Justificación:** Los proyectos férreos usan capas distintas (Mf*) a los carreteros.
 
+* **[TASK-10] Soporte para Modo Portuario (Visor, Áreas y Extracción FGB)** (✅ Completada)
+  * **Descripción:** Agregar el catálogo de 19 capas portuarias (`AreaConcesionada`, `AreaMaritima`, `MP*`), renderizado diferenciado de polígonos de áreas, visualización de Área Concesionada/Marítima (ha) en el panel lateral en reemplazo de Longitud, codificación segura de URLs y exportación de los 14 proyectos de `M_Portuario.gdb` a FlatGeobuf (`EPSG:4326`).
+  * **Justificación:** Habilitar la publicación y consulta de activos portuarios en el dashboard general.
+
 ## Media Prioridad
 
 * **[TASK-04] Clustering de marcadores en mapa** (✅ Completada)

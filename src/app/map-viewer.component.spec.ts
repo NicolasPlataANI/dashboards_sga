@@ -109,4 +109,83 @@ describe('MapViewerComponent', () => {
     component.toggleTodas(true);
     expect(component.capasFisicas[0].visible).toBe(true);
   });
+
+  it('debe cargar las 19 capas portuarias cuando el modo del proyecto es Portuario', () => {
+    const req = httpMock.expectOne('https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/app-buga-buenaventura/info_proyecto.json');
+    req.flush([{
+      nombre: 'Sociedad Portuaria Regional de Santa Marta S.A. (006-1993)',
+      modo: 'Portuario',
+      area_concesionada_ha: 45.28,
+      area_maritima_ha: 80.78,
+      fecha_extraccion: '2026-12-28T10:00:00'
+    }]);
+
+    expect(component.info()?.modo).toBe('Portuario');
+    expect(component.capasFisicas.length).toBe(19);
+    const archivos = component.capasFisicas.map((c: any) => c.archivo);
+    expect(archivos).toContain('AreaConcesionada.fgb');
+    expect(archivos).toContain('AreaMaritima.fgb');
+    expect(archivos).toContain('MPMuellePlataforma.fgb');
+    expect(archivos).toContain('MPTuberias.fgb');
+    expect(archivos).toContain('MPBitasAmarreCornamusa.fgb');
+  });
+
+  it('debe ocultar Longitud y mostrar Área Concesionada y Área Marítima en modo Portuario', () => {
+    const req = httpMock.expectOne('https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/app-buga-buenaventura/info_proyecto.json');
+    req.flush([{
+      nombre: 'Puerto Prueba',
+      modo: 'Portuario',
+      area_concesionada_ha: 66.6,
+      area_maritima_ha: 15.21,
+      fecha_extraccion: '2026-12-28T10:00:00'
+    }]);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Longitud');
+    expect(text).toContain('Área Concesionada');
+    expect(text).toContain('66.6 ha');
+    expect(text).toContain('Área Marítima');
+    expect(text).toContain('15.21 ha');
+  });
+
+  it('debe mantener Longitud visible y no mostrar áreas portuarias en modo Carretero', () => {
+    const req = httpMock.expectOne('https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/app-buga-buenaventura/info_proyecto.json');
+    req.flush({
+      nombre: { '0': 'Proyecto Vial' },
+      modo: { '0': 'Carretero' },
+      longitud: { '0': 128 }
+    });
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Longitud');
+    expect(text).toContain('128 km');
+    expect(text).not.toContain('Área Concesionada');
+    expect(text).not.toContain('Área Marítima');
+  });
+
+  it('debe codificar correctamente nombres de proyecto con espacios y paréntesis en baseUrl', () => {
+    const reqInitial = httpMock.expectOne('https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/app-buga-buenaventura/info_proyecto.json');
+    reqInitial.flush({});
+
+    const nombreComplejo = 'Sociedad Portuaria Regional de Cartagena S.A. (Muelle No. 9) (004-2010)';
+    Object.defineProperty(window, 'location', {
+      value: { search: `?proyecto=${encodeURIComponent(nombreComplejo)}` },
+      writable: true
+    });
+
+    const fixture2 = TestBed.createComponent(MapViewerComponent);
+    const comp2 = fixture2.componentInstance;
+    fixture2.detectChanges();
+
+    const expectedUrl = `https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/${encodeURIComponent(nombreComplejo)}`;
+    expect(comp2.baseUrl).toBe(expectedUrl);
+
+    const req2 = httpMock.expectOne(`${expectedUrl}/info_proyecto.json`);
+    req2.flush([{ nombre: nombreComplejo, modo: 'Portuario' }]);
+    if ((comp2 as any).map) {
+      (comp2 as any).map.remove();
+    }
+  });
 });

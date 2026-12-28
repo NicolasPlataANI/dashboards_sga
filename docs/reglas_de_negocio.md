@@ -21,4 +21,8 @@ Si el usuario se encuentra en el visor y cambia el tema de la aplicación (Claro
 - Si cambia a tema Claro, el mapa base debe establecerse en "Calles".
 
 **RN-07: Clasificación por Modo de Transporte**
-Los proyectos se clasifican según su atributo `modo`. Si un proyecto tiene el modo "Férreo", el sistema debe listar y cargar únicamente las capas geográficas correspondientes a la red férrea (convención `Mf*`). Si el modo es "Carretero" o no se especifica, el sistema aplicará por defecto las capas de red vial carretera. El panel de selección de proyectos debe segregar visualmente los proyectos bajo estos dos modos para un mismo mes de avance.
+Los proyectos se clasifican según su atributo `modo`:
+- Si un proyecto tiene el modo `"Férreo"`, el sistema debe listar y cargar únicamente las capas geográficas correspondientes a la red férrea (convención `Mf*`).
+- Si un proyecto tiene el modo `"Portuario"`, el sistema debe listar y cargar las 19 capas geográficas portuarias (`AreaConcesionada`, `AreaMaritima` y capas `MP*`), ocultando el campo `Longitud (km)` en el panel lateral y mostrando en su lugar `Área Concesionada (ha)` y `Área Marítima (ha)`.
+- Si el modo es `"Carretero"` o no se especifica, el sistema aplicará por defecto las capas de red vial carretera.
+El panel de selección de proyectos debe segregar visualmente los proyectos por modo para un mismo mes de avance y codificar correctamente los enlaces de navegación al visor (`encodeURIComponent`).

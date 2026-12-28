@@ -56,10 +56,21 @@ declare const L: any;
                 <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Etapa</p>
                 <p class="text-lg font-bold">{{ info()?.etapa || '---' }}</p>
               </div>
-              <div>
-                <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Longitud</p>
-                <p class="text-lg font-bold font-mono">{{ info()?.longitud || 0 }} km</p>
-              </div>
+              @if (esModoPortuario()) {
+                <div>
+                  <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Área Concesionada</p>
+                  <p class="text-lg font-bold font-mono">{{ (info()?.areaConcesionada ?? 0) | number:'1.0-2' }} ha</p>
+                </div>
+                <div>
+                  <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Área Marítima</p>
+                  <p class="text-lg font-bold font-mono">{{ (info()?.areaMaritima ?? 0) | number:'1.0-2' }} ha</p>
+                </div>
+              } @else {
+                <div>
+                  <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Longitud</p>
+                  <p class="text-lg font-bold font-mono">{{ info()?.longitud || 0 }} km</p>
+                </div>
+              }
               <div>
                 <p [style.color]="isDark() ? '#888' : '#F9A825'" class="text-[10px] uppercase font-bold mb-1">Mes de Avance</p>
                 <p class="text-lg font-bold capitalize">{{ info()?.mesAvance || '---' }}</p>
@@ -161,6 +172,7 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
   cargando = signal(true); 
   isDark = signal(true); 
   info = signal<any>(null);
+  esModoPortuario = computed(() => this.normalizarModo(this.info()?.modo) === 'portuario');
   
   private map!: any;
   private initialBounds: any = null;
@@ -228,6 +240,28 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
     { nombre: 'Vías de Acceso', archivo: 'MfViaAcceso.fgb', color: '#9400D3', visible: true, instance: null as any, cantidad: 0 }
   ];
 
+  capasPortuario = [
+    { nombre: 'Área Concesionada', archivo: 'AreaConcesionada.fgb', color: '#00BCD4', visible: true, instance: null as any, cantidad: 0, esArea: true },
+    { nombre: 'Área Marítima', archivo: 'AreaMaritima.fgb', color: '#0288D1', visible: true, instance: null as any, cantidad: 0, esArea: true },
+    { nombre: 'Muelles y Plataformas', archivo: 'MPMuellePlataforma.fgb', color: '#FF5733', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Patios', archivo: 'MPPatio.fgb', color: '#FFA500', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Bodegas', archivo: 'MPBodega.fgb', color: '#32CD32', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Edificaciones Terrestres', archivo: 'MPEdificacionesTerrestres.fgb', color: '#8A2BE2', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Planta de Silos', archivo: 'MPPlantaSilos.fgb', color: '#FF69B4', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Tanques', archivo: 'MPTanques.fgb', color: '#DC143C', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Básculas', archivo: 'MPBascula.fgb', color: '#FFD700', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Casetas Ingreso/Salida', archivo: 'MPCasetaIngresoSalida.fgb', color: '#FF1493', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Escáner de Contenedores', archivo: 'MPEscanerContenedores.fgb', color: '#7FFF00', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Estación Descarga Trenes', archivo: 'MPEstacionDescargaTrenes.fgb', color: '#9400D3', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Piñas', archivo: 'MPPinas.fgb', color: '#FF4500', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Tuberías', archivo: 'MPTuberias.fgb', color: '#00FFFF', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Defensas', archivo: 'MPDefensas.fgb', color: '#FF00FF', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Bitas de Amarre / Cornamusa', archivo: 'MPBitasAmarreCornamusa.fgb', color: '#FFFF00', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Boyas', archivo: 'MPBoya.fgb', color: '#1E90FF', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Luminarias', archivo: 'MPLuminarias.fgb', color: '#ADFF2F', visible: true, instance: null as any, cantidad: 0 },
+    { nombre: 'Señalización', archivo: 'MPSenalizacion.fgb', color: '#FF8C00', visible: true, instance: null as any, cantidad: 0 }
+  ];
+
   capasFisicas: any[] = this.capasCarretero; // Default
 
   constructor(private http: HttpClient, private titleService: Title) {}
@@ -235,10 +269,25 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
   private mapReady = false;
   private metadataReady = false;
 
+  private normalizarModo(modo?: string): string {
+    return (modo || 'Carretero')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  private obtenerCapasPorModo(modo?: string): any[] {
+    const normalizado = this.normalizarModo(modo);
+    if (normalizado === 'ferreo') return this.capasFerreo;
+    if (normalizado === 'portuario') return this.capasPortuario;
+    return this.capasCarretero;
+  }
+
   ngOnInit() { 
     const urlParams = new URLSearchParams(window.location.search);
     const proyectoId = urlParams.get('proyecto') || 'app-buga-buenaventura'; 
-    this.baseUrl = `https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/${proyectoId}`;
+    this.baseUrl = `https://raw.githubusercontent.com/NicolasPlataANI/ani-datos-gis/main/${encodeURIComponent(proyectoId)}`;
     this.titleService.setTitle(`Inventario - ${proyectoId}`);
 
     this.http.get(`${this.baseUrl}/info_proyecto.json`).pipe(catchError(() => of(null))).subscribe({
@@ -253,12 +302,14 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
                modo: data.modo?.["0"],
                etapa: data.etapa?.["0"],
                longitud: data.longitud?.["0"],
+               area_concesionada_ha: data.area_concesionada_ha?.["0"],
+               area_maritima_ha: data.area_maritima_ha?.["0"],
                fecha_avance: data.fecha_avance?.["0"]
              };
           }
 
           const modo = infoObj.modo || 'Carretero';
-          this.capasFisicas = modo === 'Férreo' ? this.capasFerreo : this.capasCarretero;
+          this.capasFisicas = this.obtenerCapasPorModo(modo);
 
           const epoch = infoObj.fecha_avance || infoObj.fecha_extraccion;
           this.info.set({
@@ -266,6 +317,8 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
             modo: modo, 
             etapa: infoObj.etapa || '---', 
             longitud: infoObj.longitud || 0,
+            areaConcesionada: infoObj.area_concesionada_ha ?? infoObj.areaConcesionada ?? 0,
+            areaMaritima: infoObj.area_maritima_ha ?? infoObj.areaMaritima ?? 0,
             mesAvance: epoch ? new Date(epoch).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '---'
           });
         }
@@ -308,7 +361,9 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
         const iterador = fgb.geojson.deserialize(response.body!);
         const features: any[] = [];
         for await (const feature of iterador) {
-          features.push(feature);
+          if (feature?.geometry) {
+            features.push(feature);
+          }
         }
 
         if (features.length > 0) {
@@ -345,14 +400,27 @@ export class MapViewerComponent implements OnInit, AfterViewInit {
             capa.instance = L.layerGroup([geoJsonMiniaturas, clusterGroup]);
           } else {
             capa.instance = L.geoJSON(features as any, {
-              style: { color: capa.color, weight: 3, opacity: 0.9 },
+              style: {
+                color: capa.color,
+                weight: capa.esArea ? 2 : 3,
+                opacity: 0.9,
+                fillColor: capa.color,
+                fillOpacity: capa.esArea ? 0.12 : 0.35,
+                dashArray: capa.esArea ? '6, 4' : undefined
+              },
               pointToLayer: (f: any, latlng: any) => L.circleMarker(latlng, { radius: 6, color: '#ffffff', weight: 2, fillColor: capa.color, fillOpacity: 1, interactive: false })
             });
           }
 
           if (capa.visible) {
             this.map.addLayer(capa.instance as any);
-            bbox.extend((capa.instance as any).getBounds());
+            if (capa.esArea && typeof (capa.instance as any).bringToBack === 'function') {
+              (capa.instance as any).bringToBack();
+            }
+            const layerBounds = (capa.instance as any).getBounds?.();
+            if (layerBounds && layerBounds.isValid?.()) {
+              bbox.extend(layerBounds);
+            }
           }
         }
       } catch (e) {

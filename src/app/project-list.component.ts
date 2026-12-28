@@ -93,7 +93,7 @@ import { TranslatePipe } from './translate.pipe';
                       <h3 [class]="isDark() ? 'text-white' : 'text-slate-800'" class="text-lg font-bold leading-tight uppercase">
                         {{ p.nombre }}
                       </h3>
-                      <a [href]="'visor?proyecto=' + p.nombre" 
+                      <a [href]="getProyectoUrl(p.nombre)" 
                          [style.backgroundColor]="isDark() ? '#d35400' : '#EF6C00'"
                          class="text-white px-6 py-2 rounded-lg font-black text-xs uppercase hover:brightness-110 active:scale-95 transition-all flex-shrink-0 shadow-md">
                         {{ 'projects.access' | translate }}
@@ -146,6 +146,10 @@ export class ProjectListComponent implements OnInit {
   actualizarBusqueda(event: Event) {
     const input = event.target as HTMLInputElement;
     this.terminoBusqueda.set(input.value);
+  }
+
+  getProyectoUrl(nombre: string): string {
+    return `visor?proyecto=${encodeURIComponent(nombre)}`;
   }
 
   private agruparPorMes(data: any[]): any[] {
